@@ -1,0 +1,26 @@
+name: Code Style
+
+on:
+  pull_request:
+    branches: [ master ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-style-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  code-style:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y rebar3 emacs erlang-mode
+      - name: format
+        run: rebar3 fmt
+      - name: check formatting
+        run: git diff --exit-code
